@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug SkySense (Single GPU)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/debug.py", // 指向我们刚才创建的文件
+            "console": "integratedTerminal",
+            "justMyCode": false, // 【关键】设为 false 才能跳进 mmseg/mmengine 的源码里
+            "env": {
+                "CUDA_VISIBLE_DEVICES": "0" // 只使用第0号显卡
+            }
+        }
+    ]
+}

@@ -1,0 +1,1281 @@
+=====================================================
+🔥 启动“不死鸟”守护模式：训练崩溃将自动重启
+=====================================================
+[2025年 11月 27日 星期四 17:14:58 CST] 正在启动训练脚本...
+11/27 17:15:02 - mmengine - INFO - 
+------------------------------------------------------------
+System environment:
+    sys.platform: linux
+    Python: 3.10.19 (main, Oct 21 2025, 16:43:05) [GCC 11.2.0]
+    CUDA available: True
+    MUSA available: False
+    numpy_random_seed: 28148
+    GPU 0: NVIDIA H100
+    CUDA_HOME: /home/ubuntu/miniconda3/envs/sky-10
+    NVCC: Cuda compilation tools, release 13.0, V13.0.48
+    GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+    PyTorch: 2.3.1+cu121
+    PyTorch compiling details: PyTorch built with:
+  - GCC 9.3
+  - C++ Version: 201703
+  - Intel(R) oneAPI Math Kernel Library Version 2025.0-Product Build 20241009 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v3.3.6 (Git Hash 86e6af5974177e513fd3fee58425e1063e7f1361)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - LAPACK is enabled (usually provided by MKL)
+  - NNPACK is enabled
+  - CPU capability usage: AVX512
+  - CUDA Runtime 12.1
+  - NVCC architecture flags: -gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_90,code=sm_90
+  - CuDNN 8.9.2
+  - Magma 2.6.1
+  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CUDA_VERSION=12.1, CUDNN_VERSION=8.9.2, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=0 -fabi-version=11 -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOROCTRACER -DUSE_FBGEMM -DUSE_QNNPACK -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=pedantic -Wno-error=old-style-cast -Wno-missing-braces -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=2.3.1, USE_CUDA=ON, USE_CUDNN=ON, USE_CUSPARSELT=1, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=1, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, 
+
+    TorchVision: 0.18.1+cu121
+    OpenCV: 4.12.0
+    MMEngine: 0.10.7
+
+Runtime environment:
+    cudnn_benchmark: False
+    mp_cfg: {'mp_start_method': 'fork', 'opencv_num_threads': 0}
+    dist_cfg: {'backend': 'nccl'}
+    seed: 28148
+    Distributed launcher: none
+    Distributed training: False
+    GPU number: 1
+------------------------------------------------------------
+
+11/27 17:15:02 - mmengine - INFO - Config:
+backbone_norm_cfg = dict(requires_grad=True, type='LN')
+checkpoint_config = dict(by_epoch=False, interval=8000)
+checkpoint_file = 'pretrain/skysense_model_backbone_hr.pth'
+crop_size = (
+    896,
+    896,
+)
+cudnn_benchmark = True
+custom_imports = dict(
+    allow_failed_imports=False, imports=[
+        'models.swin_transformer_v2',
+    ])
+data = dict(
+    samples_per_gpu=4,
+    test=dict(
+        ann_dir='ann_dir/val',
+        data_root=
+        '/gruntdata/rs_nas/workspace/wenshuo.ljw/project/segmentation/data/iSAID',
+        img_dir='img_dir/val',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                flip=False,
+                img_scale=(
+                    896,
+                    896,
+                ),
+                transforms=[
+                    dict(keep_ratio=True, type='Resize'),
+                    dict(type='RandomFlip'),
+                    dict(
+                        mean=[
+                            123.675,
+                            116.28,
+                            103.53,
+                        ],
+                        std=[
+                            58.395,
+                            57.12,
+                            57.375,
+                        ],
+                        to_rgb=True,
+                        type='Normalize'),
+                    dict(keys=[
+                        'img',
+                    ], type='ImageToTensor'),
+                    dict(keys=[
+                        'img',
+                    ], type='Collect'),
+                ],
+                type='MultiScaleFlipAug'),
+        ],
+        type='iSAIDDataset'),
+    train=dict(
+        ann_dir='ann_dir/train',
+        data_root=
+        '/gruntdata/rs_nas/workspace/wenshuo.ljw/project/segmentation/data/iSAID',
+        img_dir='img_dir/train',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations'),
+            dict(
+                img_scale=(
+                    896,
+                    896,
+                ),
+                ratio_range=(
+                    0.5,
+                    2.0,
+                ),
+                type='Resize'),
+            dict(
+                cat_max_ratio=0.75, crop_size=(
+                    896,
+                    896,
+                ), type='RandomCrop'),
+            dict(prob=0.5, type='RandomFlip'),
+            dict(type='PhotoMetricDistortion'),
+            dict(
+                mean=[
+                    123.675,
+                    116.28,
+                    103.53,
+                ],
+                std=[
+                    58.395,
+                    57.12,
+                    57.375,
+                ],
+                to_rgb=True,
+                type='Normalize'),
+            dict(pad_val=0, seg_pad_val=255, size=(
+                896,
+                896,
+            ), type='Pad'),
+            dict(type='DefaultFormatBundle'),
+            dict(keys=[
+                'img',
+                'gt_semantic_seg',
+            ], type='Collect'),
+        ],
+        type='iSAIDDataset'),
+    val=dict(
+        ann_dir='ann_dir/val',
+        data_root=
+        '/gruntdata/rs_nas/workspace/wenshuo.ljw/project/segmentation/data/iSAID',
+        img_dir='img_dir/val',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                flip=False,
+                img_scale=(
+                    896,
+                    896,
+                ),
+                transforms=[
+                    dict(keep_ratio=True, type='Resize'),
+                    dict(type='RandomFlip'),
+                    dict(
+                        mean=[
+                            123.675,
+                            116.28,
+                            103.53,
+                        ],
+                        std=[
+                            58.395,
+                            57.12,
+                            57.375,
+                        ],
+                        to_rgb=True,
+                        type='Normalize'),
+                    dict(keys=[
+                        'img',
+                    ], type='ImageToTensor'),
+                    dict(keys=[
+                        'img',
+                    ], type='Collect'),
+                ],
+                type='MultiScaleFlipAug'),
+        ],
+        type='iSAIDDataset'),
+    workers_per_gpu=4)
+data_root = '/home/ubuntu/yh/SkySense/segmentation/data_root'
+dataset_type = 'iSAIDDataset'
+default_hooks = dict(
+    checkpoint=dict(
+        by_epoch=False, interval=500, max_keep_ckpts=3, type='CheckpointHook'),
+    logger=dict(interval=50, log_metric_by_epoch=False, type='LoggerHook'),
+    param_scheduler=dict(type='ParamSchedulerHook'),
+    sampler_seed=dict(type='DistSamplerSeedHook'),
+    timer=dict(type='IterTimerHook'),
+    visualization=dict(type='SegVisualizationHook'))
+default_scope = 'mmseg'
+dist_params = dict(backend='nccl')
+env_cfg = dict(
+    cudnn_benchmark=False,
+    dist_cfg=dict(backend='nccl'),
+    mp_cfg=dict(mp_start_method='fork', opencv_num_threads=0))
+evaluation = dict(interval=8000, metric='mIoU', pre_eval=True)
+img_norm_cfg = dict(
+    mean=[
+        123.675,
+        116.28,
+        103.53,
+    ],
+    std=[
+        58.395,
+        57.12,
+        57.375,
+    ],
+    to_rgb=True)
+launcher = 'none'
+load_from = None
+log_config = dict(
+    hooks=[
+        dict(by_epoch=False, type='TextLoggerHook'),
+    ], interval=50)
+log_level = 'INFO'
+lr_config = dict(by_epoch=False, min_lr=0.0001, policy='poly', power=0.9)
+model = dict(
+    auxiliary_head=dict(
+        align_corners=False,
+        channels=256,
+        concat_input=False,
+        dropout_ratio=0.1,
+        in_channels=1408,
+        in_index=2,
+        loss_decode=dict(
+            avg_non_ignore=True,
+            loss_weight=0.4,
+            type='CrossEntropyLoss',
+            use_sigmoid=False),
+        norm_cfg=dict(requires_grad=True, type='SyncBN'),
+        num_classes=16,
+        num_convs=1,
+        type='FCNHead'),
+    backbone=dict(
+        arch='huge',
+        drop_path_rate=0.2,
+        drop_rate=0.0,
+        frozen_stages=-1,
+        img_size=224,
+        in_channels=3,
+        init_cfg=dict(
+            checkpoint='pretrain/skysense_model_backbone_hr.pth',
+            map_location='cpu',
+            type='Pretrained'),
+        interpolate_mode='bicubic',
+        norm_cfg=dict(type='LN'),
+        norm_eval=False,
+        out_indices=(
+            0,
+            1,
+            2,
+            3,
+        ),
+        pad_small_map=True,
+        patch_cfg=dict(),
+        patch_size=4,
+        pretrained_window_sizes=[
+            0,
+            0,
+            0,
+            0,
+        ],
+        stage_cfgs=dict(downsample_cfg=dict()),
+        type='SwinTransformerV2',
+        use_abs_pos_embed=False,
+        window_size=8,
+        with_cp=False),
+    data_preprocessor=dict(
+        bgr_to_rgb=True,
+        mean=[
+            123.675,
+            116.28,
+            103.53,
+        ],
+        pad_val=0,
+        seg_pad_val=255,
+        size=(
+            896,
+            896,
+        ),
+        std=[
+            58.395,
+            57.12,
+            57.375,
+        ],
+        type='SegDataPreProcessor'),
+    decode_head=dict(
+        align_corners=False,
+        channels=512,
+        dropout_ratio=0.1,
+        in_channels=[
+            352,
+            704,
+            1408,
+            2816,
+        ],
+        in_index=[
+            0,
+            1,
+            2,
+            3,
+        ],
+        loss_decode=dict(
+            avg_non_ignore=True,
+            loss_weight=1.0,
+            type='CrossEntropyLoss',
+            use_sigmoid=False),
+        norm_cfg=dict(requires_grad=True, type='SyncBN'),
+        num_classes=16,
+        pool_scales=(
+            1,
+            2,
+            3,
+            6,
+        ),
+        type='UPerHead'),
+    pretrained=None,
+    test_cfg=dict(mode='whole'),
+    train_cfg=dict(),
+    type='EncoderDecoder')
+norm_cfg = dict(requires_grad=True, type='SyncBN')
+optim_wrapper = dict(
+    accumulative_counts=8,
+    clip_grad=dict(max_norm=1.0, norm_type=2),
+    dtype='bfloat16',
+    loss_scale=dict(enabled=False),
+    optimizer=dict(
+        betas=(
+            0.9,
+            0.999,
+        ),
+        eps=1e-05,
+        lr=2e-05,
+        type='AdamW',
+        weight_decay=0.01),
+    type='AmpOptimWrapper')
+optimizer = dict(lr=0.01, momentum=0.9, type='SGD', weight_decay=0.0005)
+optimizer_config = dict()
+param_scheduler = [
+    dict(
+        begin=0, by_epoch=False, end=1500, start_factor=1e-06,
+        type='LinearLR'),
+    dict(
+        begin=1500,
+        by_epoch=False,
+        end=80000,
+        eta_min=0.0,
+        power=1.0,
+        type='PolyLR'),
+]
+randomness = dict(seed=28148)
+resume = True
+resume_from = None
+runner = dict(max_iters=80000, type='IterBasedRunner')
+test_cfg = dict(type='TestLoop')
+test_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        data_prefix=dict(img_path='img_dir/val', seg_map_path='ann_dir/val'),
+        data_root='/home/ubuntu/yh/SkySense/segmentation/data_root',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(keep_ratio=True, scale=(
+                896,
+                896,
+            ), type='Resize'),
+            dict(type='LoadAnnotations'),
+            dict(type='PackSegInputs'),
+        ],
+        type='iSAIDDataset'),
+    num_workers=4,
+    persistent_workers=True,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+test_evaluator = dict(
+    iou_metrics=[
+        'mIoU',
+    ], type='IoUMetric')
+test_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(keep_ratio=True, scale=(
+        896,
+        896,
+    ), type='Resize'),
+    dict(type='LoadAnnotations'),
+    dict(type='PackSegInputs'),
+]
+train_cfg = dict(max_iters=80000, type='IterBasedTrainLoop', val_interval=8000)
+train_dataloader = dict(
+    batch_size=2,
+    dataset=dict(
+        data_prefix=dict(
+            img_path='img_dir/train', seg_map_path='ann_dir/train'),
+        data_root='/home/ubuntu/yh/SkySense/segmentation/data_root',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations'),
+            dict(
+                keep_ratio=True,
+                ratio_range=(
+                    0.5,
+                    2.0,
+                ),
+                scale=(
+                    896,
+                    896,
+                ),
+                type='RandomResize'),
+            dict(
+                cat_max_ratio=0.75, crop_size=(
+                    896,
+                    896,
+                ), type='RandomCrop'),
+            dict(prob=0.5, type='RandomFlip'),
+            dict(type='PhotoMetricDistortion'),
+            dict(type='PackSegInputs'),
+        ],
+        type='iSAIDDataset'),
+    num_workers=4,
+    persistent_workers=True,
+    sampler=dict(shuffle=True, type='InfiniteSampler'))
+train_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(type='LoadAnnotations'),
+    dict(
+        keep_ratio=True,
+        ratio_range=(
+            0.5,
+            2.0,
+        ),
+        scale=(
+            896,
+            896,
+        ),
+        type='RandomResize'),
+    dict(cat_max_ratio=0.75, crop_size=(
+        896,
+        896,
+    ), type='RandomCrop'),
+    dict(prob=0.5, type='RandomFlip'),
+    dict(type='PhotoMetricDistortion'),
+    dict(type='PackSegInputs'),
+]
+val_cfg = dict(type='ValLoop')
+val_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        data_prefix=dict(img_path='img_dir/val', seg_map_path='ann_dir/val'),
+        data_root='/home/ubuntu/yh/SkySense/segmentation/data_root',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(keep_ratio=True, scale=(
+                896,
+                896,
+            ), type='Resize'),
+            dict(type='LoadAnnotations'),
+            dict(type='PackSegInputs'),
+        ],
+        type='iSAIDDataset'),
+    num_workers=4,
+    persistent_workers=True,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+val_evaluator = dict(
+    iou_metrics=[
+        'mIoU',
+    ], type='IoUMetric')
+work_dir = './work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid'
+workflow = [
+    (
+        'train',
+        1,
+    ),
+]
+
+/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmseg/models/builder.py:36: UserWarning: ``build_loss`` would be deprecated soon, please use ``mmseg.registry.MODELS.build()`` 
+  warnings.warn('``build_loss`` would be deprecated soon, please use '
+>>>>>> 救命啊！Swin Transformer 正在初始化！ <<<<<<
+11/27 17:15:09 - mmengine - INFO - Distributed training is not used, all SyncBatchNorm (SyncBN) layers in the model will be automatically reverted to BatchNormXd layers if they are used.
+/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmseg/engine/hooks/visualization_hook.py:60: UserWarning: The draw is False, it means that the hook for visualization will not take effect. The results will NOT be visualized or stored.
+  warnings.warn('The draw is False, it means that the '
+11/27 17:15:09 - mmengine - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+before_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) DistSamplerSeedHook                
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) IterTimerHook                      
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_val_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_val_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_val_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_test_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_test_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_test_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_run:
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+11/27 17:15:10 - mmengine - WARNING - The prefix is not set in metric class IoUMetric.
+11/27 17:15:11 - mmengine - INFO - load model from: pretrain/skysense_model_backbone_hr.pth
+11/27 17:15:11 - mmengine - INFO - Loads checkpoint by local backend from path: pretrain/skysense_model_backbone_hr.pth
+11/27 17:15:13 - mmengine - WARNING - The model and loaded state dict do not match exactly
+
+unexpected key in source state_dict: mask_token
+
+missing keys in source state_dict: stages.0.blocks.0.attn.w_msa.relative_coords_table, stages.0.blocks.0.attn.w_msa.relative_position_index, stages.0.blocks.1.attn.w_msa.relative_coords_table, stages.0.blocks.1.attn.w_msa.relative_position_index, stages.1.blocks.0.attn.w_msa.relative_coords_table, stages.1.blocks.0.attn.w_msa.relative_position_index, stages.1.blocks.1.attn.w_msa.relative_coords_table, stages.1.blocks.1.attn.w_msa.relative_position_index, stages.2.blocks.0.attn.w_msa.relative_coords_table, stages.2.blocks.0.attn.w_msa.relative_position_index, stages.2.blocks.1.attn.w_msa.relative_coords_table, stages.2.blocks.1.attn.w_msa.relative_position_index, stages.2.blocks.2.attn.w_msa.relative_coords_table, stages.2.blocks.2.attn.w_msa.relative_position_index, stages.2.blocks.3.attn.w_msa.relative_coords_table, stages.2.blocks.3.attn.w_msa.relative_position_index, stages.2.blocks.4.attn.w_msa.relative_coords_table, stages.2.blocks.4.attn.w_msa.relative_position_index, stages.2.blocks.5.attn.w_msa.relative_coords_table, stages.2.blocks.5.attn.w_msa.relative_position_index, stages.2.blocks.6.attn.w_msa.relative_coords_table, stages.2.blocks.6.attn.w_msa.relative_position_index, stages.2.blocks.7.attn.w_msa.relative_coords_table, stages.2.blocks.7.attn.w_msa.relative_position_index, stages.2.blocks.8.attn.w_msa.relative_coords_table, stages.2.blocks.8.attn.w_msa.relative_position_index, stages.2.blocks.9.attn.w_msa.relative_coords_table, stages.2.blocks.9.attn.w_msa.relative_position_index, stages.2.blocks.10.attn.w_msa.relative_coords_table, stages.2.blocks.10.attn.w_msa.relative_position_index, stages.2.blocks.11.attn.w_msa.relative_coords_table, stages.2.blocks.11.attn.w_msa.relative_position_index, stages.2.blocks.12.attn.w_msa.relative_coords_table, stages.2.blocks.12.attn.w_msa.relative_position_index, stages.2.blocks.13.attn.w_msa.relative_coords_table, stages.2.blocks.13.attn.w_msa.relative_position_index, stages.2.blocks.14.attn.w_msa.relative_coords_table, stages.2.blocks.14.attn.w_msa.relative_position_index, stages.2.blocks.15.attn.w_msa.relative_coords_table, stages.2.blocks.15.attn.w_msa.relative_position_index, stages.2.blocks.16.attn.w_msa.relative_coords_table, stages.2.blocks.16.attn.w_msa.relative_position_index, stages.2.blocks.17.attn.w_msa.relative_coords_table, stages.2.blocks.17.attn.w_msa.relative_position_index, stages.3.blocks.0.attn.w_msa.relative_coords_table, stages.3.blocks.0.attn.w_msa.relative_position_index, stages.3.blocks.1.attn.w_msa.relative_coords_table, stages.3.blocks.1.attn.w_msa.relative_position_index, norm0.weight, norm0.bias, norm1.weight, norm1.bias, norm2.weight, norm2.bias
+
+11/27 17:15:13 - mmengine - INFO - Auto resumed from the latest checkpoint /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid/iter_24000.pth.
+Loads checkpoint by local backend from path: /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid/iter_24000.pth
+The model and loaded state dict do not match exactly
+
+missing keys in source state_dict: backbone.stages.0.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.0.blocks.0.attn.w_msa.relative_position_index, backbone.stages.0.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.0.blocks.1.attn.w_msa.relative_position_index, backbone.stages.1.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.1.blocks.0.attn.w_msa.relative_position_index, backbone.stages.1.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.1.blocks.1.attn.w_msa.relative_position_index, backbone.stages.2.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.0.attn.w_msa.relative_position_index, backbone.stages.2.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.1.attn.w_msa.relative_position_index, backbone.stages.2.blocks.2.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.2.attn.w_msa.relative_position_index, backbone.stages.2.blocks.3.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.3.attn.w_msa.relative_position_index, backbone.stages.2.blocks.4.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.4.attn.w_msa.relative_position_index, backbone.stages.2.blocks.5.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.5.attn.w_msa.relative_position_index, backbone.stages.2.blocks.6.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.6.attn.w_msa.relative_position_index, backbone.stages.2.blocks.7.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.7.attn.w_msa.relative_position_index, backbone.stages.2.blocks.8.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.8.attn.w_msa.relative_position_index, backbone.stages.2.blocks.9.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.9.attn.w_msa.relative_position_index, backbone.stages.2.blocks.10.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.10.attn.w_msa.relative_position_index, backbone.stages.2.blocks.11.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.11.attn.w_msa.relative_position_index, backbone.stages.2.blocks.12.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.12.attn.w_msa.relative_position_index, backbone.stages.2.blocks.13.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.13.attn.w_msa.relative_position_index, backbone.stages.2.blocks.14.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.14.attn.w_msa.relative_position_index, backbone.stages.2.blocks.15.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.15.attn.w_msa.relative_position_index, backbone.stages.2.blocks.16.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.16.attn.w_msa.relative_position_index, backbone.stages.2.blocks.17.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.17.attn.w_msa.relative_position_index, backbone.stages.3.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.3.blocks.0.attn.w_msa.relative_position_index, backbone.stages.3.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.3.blocks.1.attn.w_msa.relative_position_index
+
+11/27 17:15:16 - mmengine - INFO - Load checkpoint from /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid/iter_24000.pth
+11/27 17:15:16 - mmengine - WARNING - The value of random seed in the checkpoint "1784787894" is different from the value in `randomness` config "28148"
+11/27 17:15:16 - mmengine - INFO - resumed epoch: 0, iter: 24000
+11/27 17:15:16 - mmengine - WARNING - Gradient accumulative may slightly decrease performance because the model has BatchNorm layers.
+11/27 17:15:16 - mmengine - WARNING - "FileClient" will be deprecated in future. Please use io functions in https://mmengine.readthedocs.io/en/latest/api/fileio.html#file-io
+11/27 17:15:16 - mmengine - WARNING - "HardDiskBackend" is the alias of "LocalBackend" and the former will be deprecated in future.
+11/27 17:15:16 - mmengine - INFO - Checkpoints will be saved to /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid.
+11/27 17:15:16 - mmengine - WARNING - Advance dataloader 24000 steps to skip data that has already been trained
+11/27 17:15:16 - mmengine - WARNING - Skiped the slow dataloader fast-forward! Jumping to training directly.if u want to change back.go to /home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/runner/loops.py line 288
+11/27 17:15:39 - mmengine - INFO - Epoch(train) [1][24050/16989]  lr: 1.4255e-05  seed: 28148  eta: 7:21:19  time: 0.4548  data_time: 0.0064  memory: 29451  loss: 0.0520  decode.loss_ce: 0.0351  decode.acc_seg: 98.5290  aux.loss_ce: 0.0170  aux.acc_seg: 98.0092  grad_norm: 2.6331
+11/27 17:16:02 - mmengine - INFO - Epoch(train) [1][24100/16989]  lr: 1.4242e-05  seed: 28148  eta: 7:14:50  time: 0.4593  data_time: 0.0067  memory: 29450  loss: 0.2961  decode.loss_ce: 0.2117  decode.acc_seg: 99.2213  aux.loss_ce: 0.0844  aux.acc_seg: 98.5923  grad_norm: 8.1799
+11/27 17:16:26 - mmengine - INFO - Epoch(train) [1][24150/16989]  lr: 1.4229e-05  seed: 28148  eta: 7:13:16  time: 0.4624  data_time: 0.0068  memory: 29450  loss: 0.0350  decode.loss_ce: 0.0219  decode.acc_seg: 99.2403  aux.loss_ce: 0.0131  aux.acc_seg: 99.0749  grad_norm: 9.1039
+11/27 17:16:49 - mmengine - INFO - Epoch(train) [1][24200/16989]  lr: 1.4217e-05  seed: 28148  eta: 7:13:08  time: 0.4709  data_time: 0.0074  memory: 29450  loss: 0.0707  decode.loss_ce: 0.0474  decode.acc_seg: 97.8076  aux.loss_ce: 0.0233  aux.acc_seg: 96.8683  grad_norm: 1.5349
+11/27 17:17:12 - mmengine - INFO - Epoch(train) [1][24250/16989]  lr: 1.4204e-05  seed: 28148  eta: 7:12:22  time: 0.4615  data_time: 0.0066  memory: 29450  loss: 0.0643  decode.loss_ce: 0.0442  decode.acc_seg: 99.1174  aux.loss_ce: 0.0201  aux.acc_seg: 98.8165  grad_norm: 1.3562
+11/27 17:17:35 - mmengine - INFO - Epoch(train) [1][24300/16989]  lr: 1.4191e-05  seed: 28148  eta: 7:11:50  time: 0.4629  data_time: 0.0067  memory: 29451  loss: 0.0350  decode.loss_ce: 0.0233  decode.acc_seg: 99.1528  aux.loss_ce: 0.0117  aux.acc_seg: 99.3259  grad_norm: 0.7904
+11/27 17:17:59 - mmengine - INFO - Epoch(train) [1][24350/16989]  lr: 1.4179e-05  seed: 28148  eta: 7:11:22  time: 0.4633  data_time: 0.0068  memory: 29450  loss: 0.0554  decode.loss_ce: 0.0387  decode.acc_seg: 98.5939  aux.loss_ce: 0.0168  aux.acc_seg: 98.3938  grad_norm: 0.6131
+11/27 17:18:22 - mmengine - INFO - Epoch(train) [1][24400/16989]  lr: 1.4166e-05  seed: 28148  eta: 7:11:07  time: 0.4694  data_time: 0.0073  memory: 29450  loss: 0.0204  decode.loss_ce: 0.0136  decode.acc_seg: 99.5650  aux.loss_ce: 0.0068  aux.acc_seg: 99.5234  grad_norm: 0.9009
+11/27 17:18:45 - mmengine - INFO - Epoch(train) [1][24450/16989]  lr: 1.4153e-05  seed: 28148  eta: 7:10:55  time: 0.4678  data_time: 0.0072  memory: 29450  loss: 0.1243  decode.loss_ce: 0.0822  decode.acc_seg: 99.7772  aux.loss_ce: 0.0421  aux.acc_seg: 99.7402  grad_norm: 0.4341
+11/27 17:19:09 - mmengine - INFO - Epoch(train) [1][24500/16989]  lr: 1.4140e-05  seed: 28148  eta: 7:10:56  time: 0.4722  data_time: 0.0078  memory: 29450  loss: 0.0475  decode.loss_ce: 0.0322  decode.acc_seg: 100.0000  aux.loss_ce: 0.0153  aux.acc_seg: 100.0000  grad_norm: 0.7017
+11/27 17:19:09 - mmengine - INFO - Saving checkpoint at 24500 iterations
+11/27 17:19:49 - mmengine - INFO - Epoch(train) [1][24550/16989]  lr: 1.4128e-05  seed: 28148  eta: 7:39:24  time: 0.4658  data_time: 0.0073  memory: 29450  loss: 0.0617  decode.loss_ce: 0.0415  decode.acc_seg: 99.7434  aux.loss_ce: 0.0202  aux.acc_seg: 99.6797  grad_norm: 0.9604
+11/27 17:20:13 - mmengine - INFO - Epoch(train) [1][24600/16989]  lr: 1.4115e-05  seed: 28148  eta: 7:37:10  time: 0.4811  data_time: 0.0087  memory: 29450  loss: 0.0354  decode.loss_ce: 0.0238  decode.acc_seg: 99.7007  aux.loss_ce: 0.0117  aux.acc_seg: 99.7629  grad_norm: 0.6139
+11/27 17:20:36 - mmengine - INFO - Epoch(train) [1][24650/16989]  lr: 1.4102e-05  seed: 28148  eta: 7:34:51  time: 0.4657  data_time: 0.0070  memory: 29450  loss: 0.0951  decode.loss_ce: 0.0640  decode.acc_seg: 99.6604  aux.loss_ce: 0.0311  aux.acc_seg: 99.5966  grad_norm: 1.6836
+11/27 17:21:00 - mmengine - INFO - Epoch(train) [1][24700/16989]  lr: 1.4089e-05  seed: 28148  eta: 7:33:00  time: 0.4696  data_time: 0.0076  memory: 29451  loss: 0.0470  decode.loss_ce: 0.0324  decode.acc_seg: 94.7290  aux.loss_ce: 0.0146  aux.acc_seg: 93.8174  grad_norm: 2.6011
+11/27 17:21:23 - mmengine - INFO - Epoch(train) [1][24750/16989]  lr: 1.4077e-05  seed: 28148  eta: 7:31:10  time: 0.4676  data_time: 0.0068  memory: 29451  loss: 0.0428  decode.loss_ce: 0.0287  decode.acc_seg: 98.8947  aux.loss_ce: 0.0141  aux.acc_seg: 97.8516  grad_norm: 1.1096
+11/27 17:21:47 - mmengine - INFO - Epoch(train) [1][24800/16989]  lr: 1.4064e-05  seed: 28148  eta: 7:29:34  time: 0.4747  data_time: 0.0069  memory: 29450  loss: 0.0755  decode.loss_ce: 0.0510  decode.acc_seg: 97.3974  aux.loss_ce: 0.0246  aux.acc_seg: 96.8501  grad_norm: 0.5019
+11/27 17:22:10 - mmengine - INFO - Epoch(train) [1][24850/16989]  lr: 1.4051e-05  seed: 28148  eta: 7:28:15  time: 0.4660  data_time: 0.0071  memory: 29450  loss: 0.0675  decode.loss_ce: 0.0480  decode.acc_seg: 99.8552  aux.loss_ce: 0.0195  aux.acc_seg: 99.8149  grad_norm: 0.5440
+11/27 17:22:34 - mmengine - INFO - Epoch(train) [1][24900/16989]  lr: 1.4038e-05  seed: 28148  eta: 7:26:53  time: 0.4682  data_time: 0.0068  memory: 29450  loss: 0.0695  decode.loss_ce: 0.0421  decode.acc_seg: 99.1264  aux.loss_ce: 0.0274  aux.acc_seg: 98.8628  grad_norm: 1.8339
+11/27 17:22:57 - mmengine - INFO - Epoch(train) [1][24950/16989]  lr: 1.4026e-05  seed: 28148  eta: 7:25:36  time: 0.4693  data_time: 0.0075  memory: 29450  loss: 0.0435  decode.loss_ce: 0.0302  decode.acc_seg: 99.6494  aux.loss_ce: 0.0133  aux.acc_seg: 99.6271  grad_norm: 0.6420
+11/27 17:23:21 - mmengine - INFO - Exp name: upernet_swinv2_huge_patch4_window8_896x896_80k_isaid_20251127_171501
+11/27 17:23:21 - mmengine - INFO - Epoch(train) [1][25000/16989]  lr: 1.4013e-05  seed: 28148  eta: 7:24:27  time: 0.4751  data_time: 0.0071  memory: 29450  loss: 0.0662  decode.loss_ce: 0.0430  decode.acc_seg: 96.5997  aux.loss_ce: 0.0232  aux.acc_seg: 96.2159  grad_norm: 0.8414
+11/27 17:23:21 - mmengine - INFO - Saving checkpoint at 25000 iterations
+11/27 17:23:59 - mmengine - INFO - Epoch(train) [1][25050/16989]  lr: 1.4000e-05  seed: 28148  eta: 7:36:03  time: 0.4652  data_time: 0.0063  memory: 29450  loss: 0.0782  decode.loss_ce: 0.0501  decode.acc_seg: 99.2174  aux.loss_ce: 0.0281  aux.acc_seg: 98.4953  grad_norm: 0.6279
+11/27 17:24:22 - mmengine - INFO - Epoch(train) [1][25100/16989]  lr: 1.3987e-05  seed: 28148  eta: 7:34:21  time: 0.4667  data_time: 0.0067  memory: 29450  loss: 0.0492  decode.loss_ce: 0.0325  decode.acc_seg: 98.2261  aux.loss_ce: 0.0167  aux.acc_seg: 98.4782  grad_norm: 0.7027
+11/27 17:24:45 - mmengine - INFO - Epoch(train) [1][25150/16989]  lr: 1.3975e-05  seed: 28148  eta: 7:32:47  time: 0.4666  data_time: 0.0069  memory: 29450  loss: 0.1015  decode.loss_ce: 0.0679  decode.acc_seg: 98.8878  aux.loss_ce: 0.0336  aux.acc_seg: 98.6803  grad_norm: 0.8366
+11/27 17:25:09 - mmengine - INFO - Epoch(train) [1][25200/16989]  lr: 1.3962e-05  seed: 28148  eta: 7:31:18  time: 0.4687  data_time: 0.0069  memory: 29450  loss: 0.0567  decode.loss_ce: 0.0383  decode.acc_seg: 99.7521  aux.loss_ce: 0.0184  aux.acc_seg: 99.7521  grad_norm: 1.0220
+11/27 17:25:32 - mmengine - INFO - Epoch(train) [1][25250/16989]  lr: 1.3949e-05  seed: 28148  eta: 7:29:55  time: 0.4681  data_time: 0.0072  memory: 29450  loss: 0.0875  decode.loss_ce: 0.0552  decode.acc_seg: 99.5395  aux.loss_ce: 0.0323  aux.acc_seg: 99.1300  grad_norm: 1.2294
+11/27 17:25:56 - mmengine - INFO - Epoch(train) [1][25300/16989]  lr: 1.3936e-05  seed: 28148  eta: 7:28:36  time: 0.4644  data_time: 0.0069  memory: 29451  loss: 0.0657  decode.loss_ce: 0.0443  decode.acc_seg: 99.0312  aux.loss_ce: 0.0214  aux.acc_seg: 98.9836  grad_norm: 0.6356
+11/27 17:26:19 - mmengine - INFO - Epoch(train) [1][25350/16989]  lr: 1.3924e-05  seed: 28148  eta: 7:27:25  time: 0.4639  data_time: 0.0073  memory: 29451  loss: 0.0435  decode.loss_ce: 0.0288  decode.acc_seg: 99.6831  aux.loss_ce: 0.0148  aux.acc_seg: 99.7027  grad_norm: 0.5232
+11/27 17:26:43 - mmengine - INFO - Epoch(train) [1][25400/16989]  lr: 1.3911e-05  seed: 28148  eta: 7:26:32  time: 0.4822  data_time: 0.0076  memory: 29450  loss: 0.0721  decode.loss_ce: 0.0497  decode.acc_seg: 98.2664  aux.loss_ce: 0.0225  aux.acc_seg: 98.0413  grad_norm: 0.6536
+11/27 17:27:06 - mmengine - INFO - Epoch(train) [1][25450/16989]  lr: 1.3898e-05  seed: 28148  eta: 7:25:23  time: 0.4644  data_time: 0.0069  memory: 29450  loss: 0.0548  decode.loss_ce: 0.0381  decode.acc_seg: 98.1495  aux.loss_ce: 0.0166  aux.acc_seg: 97.0850  grad_norm: 0.9951
+11/27 17:27:30 - mmengine - INFO - Epoch(train) [1][25500/16989]  lr: 1.3886e-05  seed: 28148  eta: 7:24:22  time: 0.4666  data_time: 0.0065  memory: 29450  loss: 0.0310  decode.loss_ce: 0.0208  decode.acc_seg: 99.1650  aux.loss_ce: 0.0103  aux.acc_seg: 98.9937  grad_norm: 0.6653
+11/27 17:27:30 - mmengine - INFO - Saving checkpoint at 25500 iterations
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmseg/.mim/tools/train.py", line 104, in <module>
+    main()
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmseg/.mim/tools/train.py", line 100, in main
+    runner.train()
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/runner/runner.py", line 1777, in train
+    model = self.train_loop.run()  # type: ignore
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/runner/loops.py", line 294, in run
+    self.run_iter(data_batch)
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/runner/loops.py", line 318, in run_iter
+    outputs = self.runner.model.train_step(
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/model/base_model/base_model.py", line 116, in train_step
+    optim_wrapper.update_params(parsed_losses)
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/optim/optimizer/optimizer_wrapper.py", line 196, in update_params
+    self.backward(loss)
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/optim/optimizer/amp_optimizer_wrapper.py", line 126, in backward
+    self.loss_scaler.scale(loss).backward(**kwargs)
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/torch/_tensor.py", line 525, in backward
+    torch.autograd.backward(
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/torch/autograd/__init__.py", line 267, in backward
+    _engine_run_backward(
+  File "/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/torch/autograd/graph.py", line 744, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+RuntimeError: CUDA error: unrecognized error code
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+❌ [2025年 11月 27日 星期四 17:28:02 CST] 训练意外中断 (Exit Code: 1)。
+🔄 显卡可能累了，休息 30 秒后自动重启...
+[2025年 11月 27日 星期四 17:28:32 CST] 正在启动训练脚本...
+11/27 17:28:36 - mmengine - INFO - 
+------------------------------------------------------------
+System environment:
+    sys.platform: linux
+    Python: 3.10.19 (main, Oct 21 2025, 16:43:05) [GCC 11.2.0]
+    CUDA available: True
+    MUSA available: False
+    numpy_random_seed: 6925
+    GPU 0: NVIDIA H100
+    CUDA_HOME: /home/ubuntu/miniconda3/envs/sky-10
+    NVCC: Cuda compilation tools, release 13.0, V13.0.48
+    GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+    PyTorch: 2.3.1+cu121
+    PyTorch compiling details: PyTorch built with:
+  - GCC 9.3
+  - C++ Version: 201703
+  - Intel(R) oneAPI Math Kernel Library Version 2025.0-Product Build 20241009 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v3.3.6 (Git Hash 86e6af5974177e513fd3fee58425e1063e7f1361)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - LAPACK is enabled (usually provided by MKL)
+  - NNPACK is enabled
+  - CPU capability usage: AVX512
+  - CUDA Runtime 12.1
+  - NVCC architecture flags: -gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_90,code=sm_90
+  - CuDNN 8.9.2
+  - Magma 2.6.1
+  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CUDA_VERSION=12.1, CUDNN_VERSION=8.9.2, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=0 -fabi-version=11 -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOROCTRACER -DUSE_FBGEMM -DUSE_QNNPACK -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=pedantic -Wno-error=old-style-cast -Wno-missing-braces -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=2.3.1, USE_CUDA=ON, USE_CUDNN=ON, USE_CUSPARSELT=1, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=1, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, 
+
+    TorchVision: 0.18.1+cu121
+    OpenCV: 4.12.0
+    MMEngine: 0.10.7
+
+Runtime environment:
+    cudnn_benchmark: False
+    mp_cfg: {'mp_start_method': 'fork', 'opencv_num_threads': 0}
+    dist_cfg: {'backend': 'nccl'}
+    seed: 6925
+    Distributed launcher: none
+    Distributed training: False
+    GPU number: 1
+------------------------------------------------------------
+
+11/27 17:28:37 - mmengine - INFO - Config:
+backbone_norm_cfg = dict(requires_grad=True, type='LN')
+checkpoint_config = dict(by_epoch=False, interval=8000)
+checkpoint_file = 'pretrain/skysense_model_backbone_hr.pth'
+crop_size = (
+    896,
+    896,
+)
+cudnn_benchmark = True
+custom_imports = dict(
+    allow_failed_imports=False, imports=[
+        'models.swin_transformer_v2',
+    ])
+data = dict(
+    samples_per_gpu=4,
+    test=dict(
+        ann_dir='ann_dir/val',
+        data_root=
+        '/gruntdata/rs_nas/workspace/wenshuo.ljw/project/segmentation/data/iSAID',
+        img_dir='img_dir/val',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                flip=False,
+                img_scale=(
+                    896,
+                    896,
+                ),
+                transforms=[
+                    dict(keep_ratio=True, type='Resize'),
+                    dict(type='RandomFlip'),
+                    dict(
+                        mean=[
+                            123.675,
+                            116.28,
+                            103.53,
+                        ],
+                        std=[
+                            58.395,
+                            57.12,
+                            57.375,
+                        ],
+                        to_rgb=True,
+                        type='Normalize'),
+                    dict(keys=[
+                        'img',
+                    ], type='ImageToTensor'),
+                    dict(keys=[
+                        'img',
+                    ], type='Collect'),
+                ],
+                type='MultiScaleFlipAug'),
+        ],
+        type='iSAIDDataset'),
+    train=dict(
+        ann_dir='ann_dir/train',
+        data_root=
+        '/gruntdata/rs_nas/workspace/wenshuo.ljw/project/segmentation/data/iSAID',
+        img_dir='img_dir/train',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations'),
+            dict(
+                img_scale=(
+                    896,
+                    896,
+                ),
+                ratio_range=(
+                    0.5,
+                    2.0,
+                ),
+                type='Resize'),
+            dict(
+                cat_max_ratio=0.75, crop_size=(
+                    896,
+                    896,
+                ), type='RandomCrop'),
+            dict(prob=0.5, type='RandomFlip'),
+            dict(type='PhotoMetricDistortion'),
+            dict(
+                mean=[
+                    123.675,
+                    116.28,
+                    103.53,
+                ],
+                std=[
+                    58.395,
+                    57.12,
+                    57.375,
+                ],
+                to_rgb=True,
+                type='Normalize'),
+            dict(pad_val=0, seg_pad_val=255, size=(
+                896,
+                896,
+            ), type='Pad'),
+            dict(type='DefaultFormatBundle'),
+            dict(keys=[
+                'img',
+                'gt_semantic_seg',
+            ], type='Collect'),
+        ],
+        type='iSAIDDataset'),
+    val=dict(
+        ann_dir='ann_dir/val',
+        data_root=
+        '/gruntdata/rs_nas/workspace/wenshuo.ljw/project/segmentation/data/iSAID',
+        img_dir='img_dir/val',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                flip=False,
+                img_scale=(
+                    896,
+                    896,
+                ),
+                transforms=[
+                    dict(keep_ratio=True, type='Resize'),
+                    dict(type='RandomFlip'),
+                    dict(
+                        mean=[
+                            123.675,
+                            116.28,
+                            103.53,
+                        ],
+                        std=[
+                            58.395,
+                            57.12,
+                            57.375,
+                        ],
+                        to_rgb=True,
+                        type='Normalize'),
+                    dict(keys=[
+                        'img',
+                    ], type='ImageToTensor'),
+                    dict(keys=[
+                        'img',
+                    ], type='Collect'),
+                ],
+                type='MultiScaleFlipAug'),
+        ],
+        type='iSAIDDataset'),
+    workers_per_gpu=4)
+data_root = '/home/ubuntu/yh/SkySense/segmentation/data_root'
+dataset_type = 'iSAIDDataset'
+default_hooks = dict(
+    checkpoint=dict(
+        by_epoch=False, interval=500, max_keep_ckpts=3, type='CheckpointHook'),
+    logger=dict(interval=50, log_metric_by_epoch=False, type='LoggerHook'),
+    param_scheduler=dict(type='ParamSchedulerHook'),
+    sampler_seed=dict(type='DistSamplerSeedHook'),
+    timer=dict(type='IterTimerHook'),
+    visualization=dict(type='SegVisualizationHook'))
+default_scope = 'mmseg'
+dist_params = dict(backend='nccl')
+env_cfg = dict(
+    cudnn_benchmark=False,
+    dist_cfg=dict(backend='nccl'),
+    mp_cfg=dict(mp_start_method='fork', opencv_num_threads=0))
+evaluation = dict(interval=8000, metric='mIoU', pre_eval=True)
+img_norm_cfg = dict(
+    mean=[
+        123.675,
+        116.28,
+        103.53,
+    ],
+    std=[
+        58.395,
+        57.12,
+        57.375,
+    ],
+    to_rgb=True)
+launcher = 'none'
+load_from = None
+log_config = dict(
+    hooks=[
+        dict(by_epoch=False, type='TextLoggerHook'),
+    ], interval=50)
+log_level = 'INFO'
+lr_config = dict(by_epoch=False, min_lr=0.0001, policy='poly', power=0.9)
+model = dict(
+    auxiliary_head=dict(
+        align_corners=False,
+        channels=256,
+        concat_input=False,
+        dropout_ratio=0.1,
+        in_channels=1408,
+        in_index=2,
+        loss_decode=dict(
+            avg_non_ignore=True,
+            loss_weight=0.4,
+            type='CrossEntropyLoss',
+            use_sigmoid=False),
+        norm_cfg=dict(requires_grad=True, type='SyncBN'),
+        num_classes=16,
+        num_convs=1,
+        type='FCNHead'),
+    backbone=dict(
+        arch='huge',
+        drop_path_rate=0.2,
+        drop_rate=0.0,
+        frozen_stages=-1,
+        img_size=224,
+        in_channels=3,
+        init_cfg=dict(
+            checkpoint='pretrain/skysense_model_backbone_hr.pth',
+            map_location='cpu',
+            type='Pretrained'),
+        interpolate_mode='bicubic',
+        norm_cfg=dict(type='LN'),
+        norm_eval=False,
+        out_indices=(
+            0,
+            1,
+            2,
+            3,
+        ),
+        pad_small_map=True,
+        patch_cfg=dict(),
+        patch_size=4,
+        pretrained_window_sizes=[
+            0,
+            0,
+            0,
+            0,
+        ],
+        stage_cfgs=dict(downsample_cfg=dict()),
+        type='SwinTransformerV2',
+        use_abs_pos_embed=False,
+        window_size=8,
+        with_cp=False),
+    data_preprocessor=dict(
+        bgr_to_rgb=True,
+        mean=[
+            123.675,
+            116.28,
+            103.53,
+        ],
+        pad_val=0,
+        seg_pad_val=255,
+        size=(
+            896,
+            896,
+        ),
+        std=[
+            58.395,
+            57.12,
+            57.375,
+        ],
+        type='SegDataPreProcessor'),
+    decode_head=dict(
+        align_corners=False,
+        channels=512,
+        dropout_ratio=0.1,
+        in_channels=[
+            352,
+            704,
+            1408,
+            2816,
+        ],
+        in_index=[
+            0,
+            1,
+            2,
+            3,
+        ],
+        loss_decode=dict(
+            avg_non_ignore=True,
+            loss_weight=1.0,
+            type='CrossEntropyLoss',
+            use_sigmoid=False),
+        norm_cfg=dict(requires_grad=True, type='SyncBN'),
+        num_classes=16,
+        pool_scales=(
+            1,
+            2,
+            3,
+            6,
+        ),
+        type='UPerHead'),
+    pretrained=None,
+    test_cfg=dict(mode='whole'),
+    train_cfg=dict(),
+    type='EncoderDecoder')
+norm_cfg = dict(requires_grad=True, type='SyncBN')
+optim_wrapper = dict(
+    accumulative_counts=8,
+    clip_grad=dict(max_norm=1.0, norm_type=2),
+    dtype='bfloat16',
+    loss_scale=dict(enabled=False),
+    optimizer=dict(
+        betas=(
+            0.9,
+            0.999,
+        ),
+        eps=1e-05,
+        lr=2e-05,
+        type='AdamW',
+        weight_decay=0.01),
+    type='AmpOptimWrapper')
+optimizer = dict(lr=0.01, momentum=0.9, type='SGD', weight_decay=0.0005)
+optimizer_config = dict()
+param_scheduler = [
+    dict(
+        begin=0, by_epoch=False, end=1500, start_factor=1e-06,
+        type='LinearLR'),
+    dict(
+        begin=1500,
+        by_epoch=False,
+        end=80000,
+        eta_min=0.0,
+        power=1.0,
+        type='PolyLR'),
+]
+randomness = dict(seed=6925)
+resume = True
+resume_from = None
+runner = dict(max_iters=80000, type='IterBasedRunner')
+test_cfg = dict(type='TestLoop')
+test_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        data_prefix=dict(img_path='img_dir/val', seg_map_path='ann_dir/val'),
+        data_root='/home/ubuntu/yh/SkySense/segmentation/data_root',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(keep_ratio=True, scale=(
+                896,
+                896,
+            ), type='Resize'),
+            dict(type='LoadAnnotations'),
+            dict(type='PackSegInputs'),
+        ],
+        type='iSAIDDataset'),
+    num_workers=4,
+    persistent_workers=True,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+test_evaluator = dict(
+    iou_metrics=[
+        'mIoU',
+    ], type='IoUMetric')
+test_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(keep_ratio=True, scale=(
+        896,
+        896,
+    ), type='Resize'),
+    dict(type='LoadAnnotations'),
+    dict(type='PackSegInputs'),
+]
+train_cfg = dict(max_iters=80000, type='IterBasedTrainLoop', val_interval=8000)
+train_dataloader = dict(
+    batch_size=2,
+    dataset=dict(
+        data_prefix=dict(
+            img_path='img_dir/train', seg_map_path='ann_dir/train'),
+        data_root='/home/ubuntu/yh/SkySense/segmentation/data_root',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations'),
+            dict(
+                keep_ratio=True,
+                ratio_range=(
+                    0.5,
+                    2.0,
+                ),
+                scale=(
+                    896,
+                    896,
+                ),
+                type='RandomResize'),
+            dict(
+                cat_max_ratio=0.75, crop_size=(
+                    896,
+                    896,
+                ), type='RandomCrop'),
+            dict(prob=0.5, type='RandomFlip'),
+            dict(type='PhotoMetricDistortion'),
+            dict(type='PackSegInputs'),
+        ],
+        type='iSAIDDataset'),
+    num_workers=4,
+    persistent_workers=True,
+    sampler=dict(shuffle=True, type='InfiniteSampler'))
+train_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(type='LoadAnnotations'),
+    dict(
+        keep_ratio=True,
+        ratio_range=(
+            0.5,
+            2.0,
+        ),
+        scale=(
+            896,
+            896,
+        ),
+        type='RandomResize'),
+    dict(cat_max_ratio=0.75, crop_size=(
+        896,
+        896,
+    ), type='RandomCrop'),
+    dict(prob=0.5, type='RandomFlip'),
+    dict(type='PhotoMetricDistortion'),
+    dict(type='PackSegInputs'),
+]
+val_cfg = dict(type='ValLoop')
+val_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        data_prefix=dict(img_path='img_dir/val', seg_map_path='ann_dir/val'),
+        data_root='/home/ubuntu/yh/SkySense/segmentation/data_root',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(keep_ratio=True, scale=(
+                896,
+                896,
+            ), type='Resize'),
+            dict(type='LoadAnnotations'),
+            dict(type='PackSegInputs'),
+        ],
+        type='iSAIDDataset'),
+    num_workers=4,
+    persistent_workers=True,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+val_evaluator = dict(
+    iou_metrics=[
+        'mIoU',
+    ], type='IoUMetric')
+work_dir = './work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid'
+workflow = [
+    (
+        'train',
+        1,
+    ),
+]
+
+/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmseg/models/builder.py:36: UserWarning: ``build_loss`` would be deprecated soon, please use ``mmseg.registry.MODELS.build()`` 
+  warnings.warn('``build_loss`` would be deprecated soon, please use '
+>>>>>> 救命啊！Swin Transformer 正在初始化！ <<<<<<
+11/27 17:28:42 - mmengine - INFO - Distributed training is not used, all SyncBatchNorm (SyncBN) layers in the model will be automatically reverted to BatchNormXd layers if they are used.
+/home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmseg/engine/hooks/visualization_hook.py:60: UserWarning: The draw is False, it means that the hook for visualization will not take effect. The results will NOT be visualized or stored.
+  warnings.warn('The draw is False, it means that the '
+11/27 17:28:42 - mmengine - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+before_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) DistSamplerSeedHook                
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) IterTimerHook                      
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_val_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_val_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_val_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_test_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_test_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_test_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_run:
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+11/27 17:28:44 - mmengine - WARNING - The prefix is not set in metric class IoUMetric.
+11/27 17:28:44 - mmengine - INFO - load model from: pretrain/skysense_model_backbone_hr.pth
+11/27 17:28:44 - mmengine - INFO - Loads checkpoint by local backend from path: pretrain/skysense_model_backbone_hr.pth
+11/27 17:28:46 - mmengine - WARNING - The model and loaded state dict do not match exactly
+
+unexpected key in source state_dict: mask_token
+
+missing keys in source state_dict: stages.0.blocks.0.attn.w_msa.relative_coords_table, stages.0.blocks.0.attn.w_msa.relative_position_index, stages.0.blocks.1.attn.w_msa.relative_coords_table, stages.0.blocks.1.attn.w_msa.relative_position_index, stages.1.blocks.0.attn.w_msa.relative_coords_table, stages.1.blocks.0.attn.w_msa.relative_position_index, stages.1.blocks.1.attn.w_msa.relative_coords_table, stages.1.blocks.1.attn.w_msa.relative_position_index, stages.2.blocks.0.attn.w_msa.relative_coords_table, stages.2.blocks.0.attn.w_msa.relative_position_index, stages.2.blocks.1.attn.w_msa.relative_coords_table, stages.2.blocks.1.attn.w_msa.relative_position_index, stages.2.blocks.2.attn.w_msa.relative_coords_table, stages.2.blocks.2.attn.w_msa.relative_position_index, stages.2.blocks.3.attn.w_msa.relative_coords_table, stages.2.blocks.3.attn.w_msa.relative_position_index, stages.2.blocks.4.attn.w_msa.relative_coords_table, stages.2.blocks.4.attn.w_msa.relative_position_index, stages.2.blocks.5.attn.w_msa.relative_coords_table, stages.2.blocks.5.attn.w_msa.relative_position_index, stages.2.blocks.6.attn.w_msa.relative_coords_table, stages.2.blocks.6.attn.w_msa.relative_position_index, stages.2.blocks.7.attn.w_msa.relative_coords_table, stages.2.blocks.7.attn.w_msa.relative_position_index, stages.2.blocks.8.attn.w_msa.relative_coords_table, stages.2.blocks.8.attn.w_msa.relative_position_index, stages.2.blocks.9.attn.w_msa.relative_coords_table, stages.2.blocks.9.attn.w_msa.relative_position_index, stages.2.blocks.10.attn.w_msa.relative_coords_table, stages.2.blocks.10.attn.w_msa.relative_position_index, stages.2.blocks.11.attn.w_msa.relative_coords_table, stages.2.blocks.11.attn.w_msa.relative_position_index, stages.2.blocks.12.attn.w_msa.relative_coords_table, stages.2.blocks.12.attn.w_msa.relative_position_index, stages.2.blocks.13.attn.w_msa.relative_coords_table, stages.2.blocks.13.attn.w_msa.relative_position_index, stages.2.blocks.14.attn.w_msa.relative_coords_table, stages.2.blocks.14.attn.w_msa.relative_position_index, stages.2.blocks.15.attn.w_msa.relative_coords_table, stages.2.blocks.15.attn.w_msa.relative_position_index, stages.2.blocks.16.attn.w_msa.relative_coords_table, stages.2.blocks.16.attn.w_msa.relative_position_index, stages.2.blocks.17.attn.w_msa.relative_coords_table, stages.2.blocks.17.attn.w_msa.relative_position_index, stages.3.blocks.0.attn.w_msa.relative_coords_table, stages.3.blocks.0.attn.w_msa.relative_position_index, stages.3.blocks.1.attn.w_msa.relative_coords_table, stages.3.blocks.1.attn.w_msa.relative_position_index, norm0.weight, norm0.bias, norm1.weight, norm1.bias, norm2.weight, norm2.bias
+
+11/27 17:28:46 - mmengine - INFO - Auto resumed from the latest checkpoint /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid/iter_25500.pth.
+Loads checkpoint by local backend from path: /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid/iter_25500.pth
+The model and loaded state dict do not match exactly
+
+missing keys in source state_dict: backbone.stages.0.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.0.blocks.0.attn.w_msa.relative_position_index, backbone.stages.0.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.0.blocks.1.attn.w_msa.relative_position_index, backbone.stages.1.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.1.blocks.0.attn.w_msa.relative_position_index, backbone.stages.1.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.1.blocks.1.attn.w_msa.relative_position_index, backbone.stages.2.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.0.attn.w_msa.relative_position_index, backbone.stages.2.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.1.attn.w_msa.relative_position_index, backbone.stages.2.blocks.2.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.2.attn.w_msa.relative_position_index, backbone.stages.2.blocks.3.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.3.attn.w_msa.relative_position_index, backbone.stages.2.blocks.4.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.4.attn.w_msa.relative_position_index, backbone.stages.2.blocks.5.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.5.attn.w_msa.relative_position_index, backbone.stages.2.blocks.6.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.6.attn.w_msa.relative_position_index, backbone.stages.2.blocks.7.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.7.attn.w_msa.relative_position_index, backbone.stages.2.blocks.8.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.8.attn.w_msa.relative_position_index, backbone.stages.2.blocks.9.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.9.attn.w_msa.relative_position_index, backbone.stages.2.blocks.10.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.10.attn.w_msa.relative_position_index, backbone.stages.2.blocks.11.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.11.attn.w_msa.relative_position_index, backbone.stages.2.blocks.12.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.12.attn.w_msa.relative_position_index, backbone.stages.2.blocks.13.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.13.attn.w_msa.relative_position_index, backbone.stages.2.blocks.14.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.14.attn.w_msa.relative_position_index, backbone.stages.2.blocks.15.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.15.attn.w_msa.relative_position_index, backbone.stages.2.blocks.16.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.16.attn.w_msa.relative_position_index, backbone.stages.2.blocks.17.attn.w_msa.relative_coords_table, backbone.stages.2.blocks.17.attn.w_msa.relative_position_index, backbone.stages.3.blocks.0.attn.w_msa.relative_coords_table, backbone.stages.3.blocks.0.attn.w_msa.relative_position_index, backbone.stages.3.blocks.1.attn.w_msa.relative_coords_table, backbone.stages.3.blocks.1.attn.w_msa.relative_position_index
+
+11/27 17:28:49 - mmengine - INFO - Load checkpoint from /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid/iter_25500.pth
+11/27 17:28:49 - mmengine - WARNING - The value of random seed in the checkpoint "1784787894" is different from the value in `randomness` config "6925"
+11/27 17:28:49 - mmengine - INFO - resumed epoch: 0, iter: 25500
+11/27 17:28:49 - mmengine - WARNING - Resumed iteration number is not divisible by `_accumulative_counts` in `GradientCumulativeOptimizerHook`, which means the gradient of some iterations is lost and the result may be influenced slightly.
+11/27 17:28:49 - mmengine - WARNING - Gradient accumulative may slightly decrease performance because the model has BatchNorm layers.
+11/27 17:28:49 - mmengine - WARNING - "FileClient" will be deprecated in future. Please use io functions in https://mmengine.readthedocs.io/en/latest/api/fileio.html#file-io
+11/27 17:28:49 - mmengine - WARNING - "HardDiskBackend" is the alias of "LocalBackend" and the former will be deprecated in future.
+11/27 17:28:49 - mmengine - INFO - Checkpoints will be saved to /home/ubuntu/yh/SkySense/segmentation/work_dirs/upernet_swinv2_huge_patch4_window8_896x896_80k_isaid.
+11/27 17:28:49 - mmengine - WARNING - Advance dataloader 25500 steps to skip data that has already been trained
+11/27 17:28:49 - mmengine - WARNING - Skiped the slow dataloader fast-forward! Jumping to training directly.if u want to change back.go to /home/ubuntu/miniconda3/envs/sky-10/lib/python3.10/site-packages/mmengine/runner/loops.py line 288
+11/27 17:29:14 - mmengine - INFO - Epoch(train) [1][25550/16989]  lr: 1.3873e-05  seed: 6925  eta: 7:20:19  time: 0.4616  data_time: 0.0070  memory: 29452  loss: 0.0482  decode.loss_ce: 0.0323  decode.acc_seg: 98.5982  aux.loss_ce: 0.0159  aux.acc_seg: 98.1818  grad_norm: 0.5610
+11/27 17:29:37 - mmengine - INFO - Epoch(train) [1][25600/16989]  lr: 1.3860e-05  seed: 6925  eta: 7:10:39  time: 0.4673  data_time: 0.0071  memory: 29450  loss: 0.0598  decode.loss_ce: 0.0401  decode.acc_seg: 99.8395  aux.loss_ce: 0.0197  aux.acc_seg: 99.8395  grad_norm: 1.1864
+11/27 17:30:00 - mmengine - INFO - Epoch(train) [1][25650/16989]  lr: 1.3847e-05  seed: 6925  eta: 7:07:04  time: 0.4629  data_time: 0.0070  memory: 29450  loss: 0.0608  decode.loss_ce: 0.0396  decode.acc_seg: 99.5191  aux.loss_ce: 0.0212  aux.acc_seg: 98.4769  grad_norm: 1.6849
+11/27 17:30:23 - mmengine - INFO - Epoch(train) [1][25700/16989]  lr: 1.3835e-05  seed: 6925  eta: 7:05:21  time: 0.4640  data_time: 0.0070  memory: 29451  loss: 0.1013  decode.loss_ce: 0.0691  decode.acc_seg: 98.9129  aux.loss_ce: 0.0322  aux.acc_seg: 98.6980  grad_norm: 1.2499
+11/27 17:30:47 - mmengine - INFO - Epoch(train) [1][25750/16989]  lr: 1.3822e-05  seed: 6925  eta: 7:03:59  time: 0.4639  data_time: 0.0071  memory: 29450  loss: 0.0541  decode.loss_ce: 0.0359  decode.acc_seg: 99.0571  aux.loss_ce: 0.0182  aux.acc_seg: 98.7277  grad_norm: 0.7956
+11/27 17:31:10 - mmengine - INFO - Epoch(train) [1][25800/16989]  lr: 1.3809e-05  seed: 6925  eta: 7:03:16  time: 0.4736  data_time: 0.0073  memory: 29450  loss: 0.0549  decode.loss_ce: 0.0350  decode.acc_seg: 99.4017  aux.loss_ce: 0.0199  aux.acc_seg: 99.4064  grad_norm: 0.4274
+11/27 17:31:33 - mmengine - INFO - Epoch(train) [1][25850/16989]  lr: 1.3796e-05  seed: 6925  eta: 7:02:42  time: 0.4662  data_time: 0.0072  memory: 29450  loss: 0.0368  decode.loss_ce: 0.0231  decode.acc_seg: 98.6090  aux.loss_ce: 0.0138  aux.acc_seg: 97.3260  grad_norm: 0.4780
+11/27 17:31:57 - mmengine - INFO - Epoch(train) [1][25900/16989]  lr: 1.3784e-05  seed: 6925  eta: 7:02:02  time: 0.4640  data_time: 0.0071  memory: 29450  loss: 0.0335  decode.loss_ce: 0.0236  decode.acc_seg: 99.6484  aux.loss_ce: 0.0099  aux.acc_seg: 99.8266  grad_norm: 0.5735
+11/27 17:32:20 - mmengine - INFO - Epoch(train) [1][25950/16989]  lr: 1.3771e-05  seed: 6925  eta: 7:01:41  time: 0.4685  data_time: 0.0073  memory: 29451  loss: 0.0421  decode.loss_ce: 0.0280  decode.acc_seg: 99.4303  aux.loss_ce: 0.0141  aux.acc_seg: 99.4245  grad_norm: 0.9092
+11/27 17:32:43 - mmengine - INFO - Exp name: upernet_swinv2_huge_patch4_window8_896x896_80k_isaid_20251127_172836
+11/27 17:32:43 - mmengine - INFO - Epoch(train) [1][26000/16989]  lr: 1.3758e-05  seed: 6925  eta: 7:01:12  time: 0.4685  data_time: 0.0061  memory: 29450  loss: 0.1014  decode.loss_ce: 0.0689  decode.acc_seg: 98.2966  aux.loss_ce: 0.0325  aux.acc_seg: 98.0770  grad_norm: 1.1225
+11/27 17:32:43 - mmengine - INFO - Saving checkpoint at 26000 iterations
+11/27 17:33:24 - mmengine - INFO - Epoch(train) [1][26050/16989]  lr: 1.3745e-05  seed: 6925  eta: 7:28:51  time: 0.4662  data_time: 0.0077  memory: 29450  loss: 0.0523  decode.loss_ce: 0.0356  decode.acc_seg: 98.7719  aux.loss_ce: 0.0168  aux.acc_seg: 98.5918  grad_norm: 1.1336
+11/27 17:33:47 - mmengine - INFO - Epoch(train) [1][26100/16989]  lr: 1.3733e-05  seed: 6925  eta: 7:25:57  time: 0.4659  data_time: 0.0072  memory: 29450  loss: 0.0322  decode.loss_ce: 0.0218  decode.acc_seg: 99.3876  aux.loss_ce: 0.0104  aux.acc_seg: 99.2780  grad_norm: 0.8552
+11/27 17:34:11 - mmengine - INFO - Epoch(train) [1][26150/16989]  lr: 1.3720e-05  seed: 6925  eta: 7:23:32  time: 0.4663  data_time: 0.0071  memory: 29450  loss: 0.0671  decode.loss_ce: 0.0464  decode.acc_seg: 99.5620  aux.loss_ce: 0.0206  aux.acc_seg: 99.3113  grad_norm: 0.5490
+11/27 17:34:34 - mmengine - INFO - Epoch(train) [1][26200/16989]  lr: 1.3707e-05  seed: 6925  eta: 7:21:29  time: 0.4701  data_time: 0.0071  memory: 29450  loss: 0.0409  decode.loss_ce: 0.0277  decode.acc_seg: 100.0000  aux.loss_ce: 0.0132  aux.acc_seg: 100.0000  grad_norm: 1.2123
+11/27 17:34:57 - mmengine - INFO - Epoch(train) [1][26250/16989]  lr: 1.3694e-05  seed: 6925  eta: 7:19:33  time: 0.4661  data_time: 0.0072  memory: 29450  loss: 0.0187  decode.loss_ce: 0.0122  decode.acc_seg: 98.3525  aux.loss_ce: 0.0065  aux.acc_seg: 97.9651  grad_norm: 1.3812
+11/27 17:35:21 - mmengine - INFO - Epoch(train) [1][26300/16989]  lr: 1.3682e-05  seed: 6925  eta: 7:18:06  time: 0.4682  data_time: 0.0073  memory: 29450  loss: 0.1597  decode.loss_ce: 0.1121  decode.acc_seg: 92.6798  aux.loss_ce: 0.0477  aux.acc_seg: 90.7383  grad_norm: 1.5930
+11/27 17:35:45 - mmengine - INFO - Epoch(train) [1][26350/16989]  lr: 1.3669e-05  seed: 6925  eta: 7:16:44  time: 0.4727  data_time: 0.0077  memory: 29451  loss: 0.0574  decode.loss_ce: 0.0373  decode.acc_seg: 98.1737  aux.loss_ce: 0.0202  aux.acc_seg: 97.5817  grad_norm: 1.0049
+11/27 17:36:08 - mmengine - INFO - Epoch(train) [1][26400/16989]  lr: 1.3656e-05  seed: 6925  eta: 7:15:22  time: 0.4689  data_time: 0.0062  memory: 29450  loss: 0.0468  decode.loss_ce: 0.0311  decode.acc_seg: 100.0000  aux.loss_ce: 0.0157  aux.acc_seg: 100.0000  grad_norm: 0.7506
+11/27 17:36:32 - mmengine - INFO - Epoch(train) [1][26450/16989]  lr: 1.3643e-05  seed: 6925  eta: 7:14:07  time: 0.4635  data_time: 0.0068  memory: 29450  loss: 0.0583  decode.loss_ce: 0.0380  decode.acc_seg: 99.3178  aux.loss_ce: 0.0204  aux.acc_seg: 99.0602  grad_norm: 1.7839
+11/27 17:36:55 - mmengine - INFO - Epoch(train) [1][26500/16989]  lr: 1.3631e-05  seed: 6925  eta: 7:12:54  time: 0.4683  data_time: 0.0075  memory: 29450  loss: 0.1552  decode.loss_ce: 0.1065  decode.acc_seg: 96.3822  aux.loss_ce: 0.0487  aux.acc_seg: 96.1963  grad_norm: 1.8849
+11/27 17:36:55 - mmengine - INFO - Saving checkpoint at 26500 iterations
+11/27 17:37:34 - mmengine - INFO - Epoch(train) [1][26550/16989]  lr: 1.3618e-05  seed: 6925  eta: 7:24:47  time: 0.4658  data_time: 0.0070  memory: 29450  loss: 0.0636  decode.loss_ce: 0.0409  decode.acc_seg: 99.4632  aux.loss_ce: 0.0228  aux.acc_seg: 99.3287  grad_norm: 1.5373
+11/27 17:37:57 - mmengine - INFO - Epoch(train) [1][26600/16989]  lr: 1.3605e-05  seed: 6925  eta: 7:23:06  time: 0.4726  data_time: 0.0071  memory: 29451  loss: 0.0614  decode.loss_ce: 0.0425  decode.acc_seg: 99.5582  aux.loss_ce: 0.0189  aux.acc_seg: 99.3610  grad_norm: 1.4835

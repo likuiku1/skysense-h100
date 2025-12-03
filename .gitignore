@@ -1,0 +1,5 @@
+classification/data_root
+segmentation/data_root
+classification/work_dirs
+segmentation/work_dirs
+*.pth
